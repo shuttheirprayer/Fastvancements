@@ -6,6 +6,7 @@
   "refmap": "fastvancements.refmap.json",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "AbstractCriterionTriggerInstanceAccessor",
     "InventoryChangeTriggerInstanceMixin",
     "InventoryChangeTriggerMixin",
     "ItemPredicateMixin",

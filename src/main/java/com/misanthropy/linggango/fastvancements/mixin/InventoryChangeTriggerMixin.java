@@ -3,12 +3,14 @@ package com.misanthropy.linggango.fastvancements.mixin;
 import com.misanthropy.linggango.fastvancements.core.AdvancementThresholdManager;
 import com.misanthropy.linggango.fastvancements.core.FastvancementsConfig;
 import com.misanthropy.linggango.fastvancements.duck.FastDuck;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -40,6 +42,7 @@ abstract class InventoryChangeTriggerMixin {
         List<SimpleCriterionTrigger.Listener<InventoryChangeTrigger.TriggerInstance>> valid = null;
         int full = 0, empty = 0, occupied = 0;
         boolean counted = false;
+        LootContext playerContext = null;
 
         for (SimpleCriterionTrigger.Listener<InventoryChangeTrigger.TriggerInstance> listener : listeners) {
             InventoryChangeTrigger.TriggerInstance instance = listener.getTriggerInstance();
@@ -59,8 +62,11 @@ abstract class InventoryChangeTriggerMixin {
             }
 
             if (instance.matches(inv, stack, full, empty, occupied)) {
-                if (valid == null) valid = new ArrayList<>();
-                valid.add(listener);
+                if (playerContext == null) playerContext = EntityPredicate.createContext(player, player);
+                if (((AbstractCriterionTriggerInstanceAccessor) instance).fastvancements$getPlayerPredicate().matches(playerContext)) {
+                    if (valid == null) valid = new ArrayList<>();
+                    valid.add(listener);
+                }
             }
         }
 
